@@ -13,6 +13,8 @@ const db = mysql.createPool({
   user: process.env.DB_USER || 'root',
   password: process.env.DB_PASS || '',
   database: process.env.DB_NAME || 'capstone_db',
+  // MySQL 8: OK ito sa private network ng Railway (encrypted via WireGuard)
+  allowPublicKeyRetrieval: true,
 });
 
 app.get('/api/students', async (req, res) => {
