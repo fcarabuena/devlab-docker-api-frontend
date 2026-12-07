@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Student Records (Docker)</title>
+<script src="config.js"></script>
+<style>
+  body{font-family:system-ui,sans-serif;max-width:640px;margin:40px auto;padding:0 16px;background:#f3f7fb;color:#1d2433}
+  .sub{color:#667;margin-top:0} form{display:flex;gap:8px;flex-wrap:wrap;margin:20px 0}
+  input{flex:1;min-width:140px;padding:10px;border:1px solid #ccd;border-radius:8px}
+  button{padding:10px 18px;border:0;border-radius:8px;background:#0db7ed;color:#fff;font-weight:600}
+  table{width:100%;border-collapse:collapse;background:#fff;border-radius:8px;overflow:hidden}
+  th,td{padding:10px;border-bottom:1px solid #eee;text-align:left} th{background:#e1f4fb}
+</style>
+</head>
+<body>
+<h1>🐳 Student Records</h1>
+<p class="sub">Frontend (Nginx) → API (Node) → MySQL · sample data lang</p>
+<form id="f">
+  <input id="name" placeholder="Pangalan" required>
+  <input id="course" placeholder="Course" required>
+  <button type="submit">Add</button>
+</form>
+<table><thead><tr><th>ID</th><th>Name</th><th>Course</th></tr></thead><tbody id="rows"></tbody></table>
+<script>
+const API = window.API_URL || 'http://localhost:3000';
+async function load() {
+  const res = await fetch(API + '/api/students');
+  const data = await res.json();
+  const rows = document.getElementById('rows');
+  rows.textContent = '';
+  data.forEach(s => {
+    const tr = document.createElement('tr');
+    [s.id, s.name, s.course].forEach(v => { const td = document.createElement('td'); td.textContent = v; tr.appendChild(td); });
+    rows.appendChild(tr);
+  });
+}
+document.getElementById('f').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  await fetch(API + '/api/students', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      name: document.getElementById('name').value,
+      course: document.getElementById('course').value
+    })
+  });
+  e.target.reset();
+  load();
+});
+load();
+</script>
+</body>
+</html>
